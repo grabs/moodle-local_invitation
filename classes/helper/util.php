@@ -260,8 +260,12 @@ class util {
         // We should be good to go now.
         $transaction->allow_commit();
 
+        $userpicture = new userpicture($newuser);
+        $userpicture->store_picture();
+
         // The user exists and we can now login him.
         $user = authenticate_user_login($newuser->username, $newuser->password_raw);
+
         if (PHPUNIT_TEST) {
             // Hide session header errors in unit test.
             @complete_user_login($user);

@@ -23,18 +23,21 @@
  */
 
 use local_invitation\helper\util;
+use local_invitation\helper\userpicture;
 
 defined('MOODLE_INTERNAL') || die;
 
 if ($hassiteconfig) {
+    userpicture::set_default_picture();
+
     $settings = new admin_settingpage('local_invitation', get_string('pluginname', 'local_invitation'));
     $ADMIN->add('localplugins', $settings);
 
     $configs = [];
 
     $configs[] = new admin_setting_heading(
-        'local_invitation',
-        get_string('settings'),
+        'local_invitation_general',
+        get_string('general'),
         ''
     );
 
@@ -43,6 +46,29 @@ if ($hassiteconfig) {
         get_string('active'),
         '',
         false
+    );
+
+    $configs[] = new admin_setting_configcheckbox(
+        'useuserpicture',
+        get_string('use_userpicture', 'local_invitation'),
+        get_string('use_userpicture_help', 'local_invitation'),
+        true,
+    );
+
+    $configs[] = new admin_setting_configstoredfile(
+        'customuserpicture',
+        get_string('custom_userpicture', 'local_invitation'),
+        get_string('custom_userpicture_help', 'local_invitation'),
+        userpicture::FILEAREA,
+        0,
+        userpicture::filemanager_options()
+    );
+    $settings->hide_if('local_invitation/customuserpicture', 'local_invitation/useuserpicture');
+
+    $configs[] = new admin_setting_heading(
+        'local_invitation_settings',
+        get_string('invitation_settings', 'local_invitation'),
+        ''
     );
 
     $options = array_combine(range(1, 50), range(1, 50));

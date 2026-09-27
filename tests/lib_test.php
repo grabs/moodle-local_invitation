@@ -255,6 +255,9 @@ final class lib_test extends \advanced_testcase {
         $output = $PAGE->get_renderer('local_invitation');
         $this->assertIsObject($output);
 
+        // There should be an integer value for the picture which is the stored_file id of "f1.png".
+        $this->assertGreaterThan(0, $newuser->picture);
+
         // Generate the welcome note.
         $welcomenote = $output->render(new \local_invitation\output\component\welcome_note($newuser));
         $this->assertIsString($welcomenote);
