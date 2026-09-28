@@ -55,6 +55,8 @@ final class lib_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
 
+        set_config('useuserpicture', true, 'local_invitation');
+
         $examples       = file_get_contents($CFG->dirroot . '/local/invitation/tests/fixtures/sampeldata.json');
         $this->examples = json_decode($examples);
     }
@@ -78,7 +80,9 @@ final class lib_test extends \advanced_testcase {
                 'note' => util::get_invitation_note(),
             ]
         );
+        $strinvitationnote = get_string('invitation_note', 'local_invitation');
         $this->assertIsString($invitationnote);
+        $this->assertStringContainsString($strinvitationnote, $invitationnote);
     }
 
     /**
@@ -164,6 +168,10 @@ final class lib_test extends \advanced_testcase {
         $invitations = $DB->get_records('local_invitation');
         $this->assertEquals(count($this->examples), count($invitations));
 
+        // Compare the count of created groups with the number of examples.
+        $countgroups = $DB->count_records('groups', ['name' => $testgroupname]);
+        $this->assertEquals(count($this->examples), $countgroups);
+
         // Delete the invitations.
         foreach ($invitations as $invitation) {
             $result = util::delete_invitation($invitation->id);
@@ -208,6 +216,10 @@ final class lib_test extends \advanced_testcase {
         // Compare the count of created invitations with the number of examples.
         $invitations = $DB->get_records('local_invitation');
         $this->assertEquals(count($this->examples), count($invitations));
+
+        // Compare the count of created groups with the number of examples.
+        $countgroups = $DB->count_records('groups', ['name' => $testgroupname]);
+        $this->assertEquals(count($this->examples), $countgroups);
 
         // Delete the invitations.
         foreach ($invitations as $invitation) {
@@ -308,6 +320,9 @@ final class lib_test extends \advanced_testcase {
         /** @var \local_invitation\output\renderer $output */
         $output = $PAGE->get_renderer('local_invitation');
         $this->assertIsObject($output);
+
+        // There should be an integer value for the picture which is the stored_file id of "f1.png".
+        $this->assertGreaterThan(0, $newuser->picture);
 
         // Generate the welcome note.
         $welcomenote = $output->render(new \local_invitation\output\component\welcome_note($newuser));

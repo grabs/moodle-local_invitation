@@ -22,9 +22,9 @@ Feature: Use an invitation as guest user
   Scenario: Use the Invitation link as guest
     When I log in as "teacher1"
     And I am on "Course 1" course homepage
-    And I click on "#topofscroll nav.moremenu li[data-region=\"morebutton\"] > a" "css_element"
+    And I click on "#topofscroll nav ul.nav.more-nav .dropdown.dropdownmoremenu a.dropdown-toggle" "css_element"
     And I should see "Invitation"
-    And I click on "Invitation" "link" in the "#topofscroll nav.moremenu" "css_element"
+    And I click on "Invitation" "link" in the "#topofscroll nav ul.nav.more-nav .dropdown.dropdownmoremenu" "css_element"
     And I should see "Possible invitations: 0/5"
     And I should see "New invitation"
     And I click on "New invitation" "link"
