@@ -21,48 +21,77 @@
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-define(['jquery', 'core/local/aria/focuslock'], function($, FocusLock) {
-    return {
-        'init': function(modalselector) {
-            $(modalselector).on('show.bs.modal', function() {
-                var modalwrapper = document.querySelector(modalselector).closest('.modal-wrapper');
-                document.body.append(modalwrapper);
-            });
-            $(modalselector).on('shown.bs.modal', function() {
-                var dialog = document.querySelector(modalselector + ' .modal-dialog');
-                dialog.focus();
-            });
+import {Modal} from 'bootstrap';
 
-            // Hack for stacked modals to show the backdrop with the right z-index.
-            $(document).on('show.bs.modal', '.modal', function() {
-                var zIndex = 1040 + (10 * $('.modal:visible').length);
-                $(this).css('z-index', zIndex);
-                setTimeout(function() {
-                    $('.modal-backdrop').not('.modal-stack').css('z-index', zIndex - 1).addClass('modal-stack');
-                }, 100);
-            });
+/**
+ * Initializes a modal helper for proper stacking, focus management,
+ * and backdrop handling in a multi-modal environment.
+ *
+ * @param {string} modalselector - CSS selector for the modal element to be initialized.
+ *
+ * Features:
+ * - Moves modal wrapper to document body on show to avoid stacking context issues
+ * - Manages focus trapping within the modal using FocusLock
+ * - Handles z-index stacking for modals and backdrops
+ * - Ensures proper body overflow and modal-open class management
+ * - Maintains accessibility by focusing the modal dialog on show
+ */
+export async function init(modalselector) {
+    // Focusloc is loaded async. So it is imported with a "wait".
+    const FocusLock = await import('core/local/aria/focuslock');
+    const myModal = document.querySelector(modalselector);
+    myModal.addEventListener('show.bs.modal', () => {
+        var modalwrapper = document.querySelector(modalselector).closest('.modal-wrapper');
+        document.body.append(modalwrapper);
+    });
+    myModal.addEventListener('shown.bs.modal', () => {
+        var dialog = document.querySelector(modalselector + ' .modal-dialog');
+        dialog.focus();
+    });
 
-            $(modalselector).on('shown.bs.modal', function() {
-                var modal = document.querySelector(modalselector);
-                FocusLock.trapFocus(modal);
-                $('body').css('overflow', '');
-            });
+    // Hack for stacked modals to show the backdrop with the right z-index.
+    myModal.addEventListener('show.bs.modal', (e) => {
+        let visibleModals = document.querySelectorAll('.modal.show');
+        let zIndex = 1040 + (10 * visibleModals.length);
+        e.target.style.zIndex = zIndex;
 
-            $(modalselector).on('hidden.bs.modal', function() {
-                FocusLock.untrapFocus();
+        // Set z-index for backdrop after short timeout.
+        setTimeout(() => {
+            const backdrops = document.querySelectorAll('.modal-backdrop:not(.modal-stack)');
+            backdrops.forEach(backdrop => {
+                backdrop.style.zIndex = zIndex - 1;
+                backdrop.classList.add('modal-stack');
             });
+        }, 100);
+    });
 
-            // Hack to enable stacked modals by making sure the .modal-open class
-            // is set to the <body> when there is at least one modal open left.
-            $(document).on('hidden.bs.modal', function() {
-                if ($('.modal.show').length > 0) {
-                    $('body').addClass('modal-open');
-                }
-            });
+    myModal.addEventListener('shown.bs.modal', () => {
+        var modal = document.querySelector(modalselector);
+        FocusLock.trapFocus(modal);
+        document.querySelector('body').style.overflow = '';
+    });
 
-        },
-        'show': function(modalselector) {
-            $(modalselector).modal('show');
+    myModal.addEventListener('hidden.bs.modal', () => {
+        FocusLock.untrapFocus();
+    });
+
+    // Hack to enable stacked modals by making sure the .modal-open class
+    // is set to the <body> when there is at least one modal open left.
+    myModal.addEventListener('hidden.bs.modal', () => {
+        let visibleModals = document.querySelectorAll('.modal.show');
+        if (visibleModals.length > 0) {
+            document.querySelector('body').classList.add('modal-open');
         }
-    };
-});
+    });
+}
+
+/**
+ * Displays a modal dialog based on the given selector.
+ *
+ * @param {string|HTMLElement} modalselector - CSS selector string or DOM element for the modal.
+ * @returns {void}
+ */
+export function show(modalselector) {
+    const myModal = new Modal(modalselector, {focus: true});
+    myModal.show();
+}
