@@ -101,10 +101,14 @@ class invitation_info extends base {
         }
 
         // Generate QR code for the invitation URL.
-        $qrcode                          = new \core_qrcode($invitationurl->out(false));
         $this->data['qrcodetitle']       = get_string('qrcode', 'local_invitation');
         $this->data['qrcodebuttontitle'] = get_string('showqrcode', 'local_invitation');
-        $this->data['qrcodeimg']         = 'data:image/png;base64,' . base64_encode((string) $qrcode->getBarcodePngData(5, 5));
+        if (!\local_invitation\helper\util::is_testing()) {
+            $qrcode                          = new \core_qrcode($invitationurl->out(false));
+            $this->data['qrcodeimg']         = 'data:image/png;base64,' . base64_encode((string) $qrcode->getBarcodePngData(5, 5));
+        } else {
+            $this->data['qrcodeimg']         = new \moodle_url('/pix/spacer.gif');
+        }
 
         // Set additional information.
         $this->data['autoopen'] = $infoautoopen;

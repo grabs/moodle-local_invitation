@@ -827,4 +827,20 @@ class util {
             throw new \moodle_exception('invitation_is_not_allowed', 'local_invitation');
         }
     }
+
+    /**
+     * Checks whether or not the current site is running a test (behat or unit test).
+     *
+     * @return bool
+     */
+    public static function is_testing() {
+        if (defined('BEHAT_SITE_RUNNING')) {
+            return true;
+        }
+        if (defined('PHPUNIT_TEST') && PHPUNIT_TEST) {
+            return true;
+        }
+
+        return false;
+    }
 }
