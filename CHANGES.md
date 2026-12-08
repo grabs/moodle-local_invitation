@@ -4,6 +4,11 @@ moodle-local_invitation
 Changes
 -------
 
+### v5.3.0
+* Adjust code for 5.3
+* Create userpicture for guest user
+* Remove all jquery calls
+
 ### v5.1.2
 * Remove old info string.
 * Fix collapsed qr-code (#5)
