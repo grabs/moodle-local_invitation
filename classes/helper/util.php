@@ -702,7 +702,8 @@ class util {
         $invitationnote1 = get_string('invitation_note', 'local_invitation');
 
         $expiration = empty($mycfg->expiration) ? 1 : $mycfg->expiration;
-        if ($expiration == 1) { // This means exactly one day!
+        // This means exactly one day!
+        if ($expiration == 1) {
             $expirationnote = '24 ' . get_string('hours');
         } else {
             $expirationnote = $expiration . ' ' . get_string('days');

@@ -21,6 +21,7 @@
  * @copyright  2020 Andreas Grabs EDV-Beratung
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 $string['available_from']                            = 'Available from:';
 $string['available_to']                              = 'Available to:';
 $string['back_to_course']                            = 'Back to your course';

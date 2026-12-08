@@ -77,7 +77,8 @@ class confirmation extends base {
             $mform->addRule('lastname', null, 'required', null, 'client');
         }
 
-        if (!empty($mycfg->nameinfo)) { // Should there be an info text to the name field?
+        // Should there be an info text to the name field?
+        if (!empty($mycfg->nameinfo)) {
             $mform->addElement('static', 'static1', '', $mycfg->nameinfo);
             $mform->addElement('html', '<hr>');
         }

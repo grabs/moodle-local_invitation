@@ -130,7 +130,8 @@ foreach ($invitations as $invitation) {
     }
 
     if ((int) $invitation->id === $id) {
-        if ($editform->is_submitted()) { // Check submission only, if submitted!
+        // Check submission only, if submitted!
+        if ($editform->is_submitted()) {
             if ($invitedata = $editform->get_data()) {
                 if (!util::update_invitation($invitation, $invitedata)) {
                     throw new moodle_exception('could not update invitation');

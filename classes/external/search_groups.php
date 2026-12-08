@@ -15,6 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 namespace local_invitation\external;
+
 use local_invitation\helper\util;
 use core_external\external_api;
 use core_external\external_function_parameters;

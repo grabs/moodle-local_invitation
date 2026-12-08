@@ -26,7 +26,8 @@ use local_invitation\helper\util;
 
 // We do not have a login check in this file because the login is actually done here.
 // So we have to ignore the codingstyle for the config.php inclusion which normally requires a login check.
-// @codingStandardsIgnoreLine
+// phpcs:disable moodle.Files.MoodleInternal.MoodleInternalGlobalState
+// phpcs:disable moodle.Files.RequireLogin.Missing
 require_once(__DIR__ . '/../../config.php');
 
 global $PAGE, $FULLME;
