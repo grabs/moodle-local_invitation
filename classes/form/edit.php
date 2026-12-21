@@ -17,6 +17,7 @@
 namespace local_invitation\form;
 
 use local_invitation\helper\date_time as datetime;
+use local_invitation\helper\util;
 
 /**
  * The update form.
@@ -39,9 +40,6 @@ class edit extends base {
         global $CFG;
 
         $this->myconfig = get_config('local_invitation');
-        if (empty($this->myconfig->userrole)) {
-            throw new \moodle_exception('error_userrole_not_defined', 'local_invitation');
-        }
 
         $mform = $this->_form;
 
@@ -58,9 +56,30 @@ class edit extends base {
         $mform->setType('courseid', PARAM_INT);
         $mform->setConstant('courseid', $customdata->courseid);
 
-        $mform->addElement('hidden', 'userrole');
-        $mform->setType('userrole', PARAM_INT);
-        $mform->setConstant('userrole', $this->myconfig->userrole);
+        $roptions = util::get_invitation_role_choices();
+        $mform->addElement('select', 'userrole', get_string('role_for_invited_users', 'local_invitation'), $roptions);
+        if (!empty($customdata->userrole)) {
+            $mform->setDefault('userrole', $customdata->userrole);
+        } else {
+            $mform->setDefault('userrole', $this->myconfig->userrole);
+        }
+
+        $soptions = util::get_invitation_systemrole_choices();
+        $mform->addElement('select', 'systemrole', get_string('role_for_invited_users_system', 'local_invitation'), $soptions);
+        if (isset($customdata->systemrole)) {
+            $mform->setDefault('systemrole', $customdata->systemrole);
+        } else {
+            $mform->setDefault('systemrole', $this->myconfig->systemrole);
+        }
+
+        $langoptions = util::get_invitation_preferredlang_choices();
+        $mform->addElement('select', 'preferredlang', get_string('preferredlang', 'local_invitation'), $langoptions);
+        $mform->addHelpButton('preferredlang', 'preferredlang', 'local_invitation');
+        if (isset($customdata->preferredlang)) {
+            $mform->setDefault('preferredlang', $customdata->preferredlang);
+        } else {
+            $mform->setDefault('preferredlang', $this->myconfig->preferredlang);
+        }
 
         $mform->addElement('text', 'title', get_string('title', 'local_invitation'));
         $mform->addRule('title', null, 'required', null, 'client');
@@ -119,6 +138,15 @@ class edit extends base {
 
         // Check the usegroup option.
         $errors = $this->validate_usegroup($data, $errors);
+
+        // Reject a preferredlang that is not actually installed on this site.
+        // The select element itself does not enforce this against a tampered POST request.
+        if (!empty($data->preferredlang)) {
+            $installedlangs = util::get_invitation_preferredlang_choices();
+            if (!isset($installedlangs[$data->preferredlang])) {
+                $errors['preferredlang'] = get_string('error_invalid_preferredlang', 'local_invitation');
+            }
+        }
 
         return $errors;
     }

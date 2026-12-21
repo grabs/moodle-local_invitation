@@ -39,6 +39,7 @@ $string['delete_invitation']                         = 'Delete invitation';
 $string['edit_invitation']                           = 'Edit invitation for temporary course access';
 $string['error_could_not_create_and_enrol']          = 'Error: Could not create and enrol new user!';
 $string['error_invalid_invitation']                  = 'Error: This invitation is not valid!';
+$string['error_invalid_preferredlang']               = 'This language is not installed on this site.';
 $string['error_invitation_not_active']               = 'Error: The invitation feature is not activated on this system.';
 $string['error_invitation_usegroup_no_group']        = 'Use group is defined but no group is chosen!';
 $string['error_invitation_usegroup_no_groupname']    = 'Use new group is defined but groupname is missing!';
@@ -78,11 +79,16 @@ $string['none_existing_group_info']                  = 'This group does not exis
 $string['note']                                      = 'Note:';
 $string['pluginname']                                = 'Invitation';
 $string['possible_invitations_from_to']              = 'Possible invitations: {$a->from}/{$a->to}';
+$string['preferredlang']             = 'Preferred language';
+$string['preferredlang_help']        = 'If a language is chosen, the invited user\'s account will be created with this language instead of the site default.';
+$string['preferredlang_sitedefault'] = 'Use site default';
 $string['preventactions']                            = 'Prevent actions';
 $string['preventactions_help']                       = '<strong>Note:</strong> You can define urls or parts of urls which invited users should not be able to call.<br>
 If the invited user calls such url he is redirected to its course or to the Moodle frontpage.<br>
 You should not include the Dashboard or the frontpage in this list!';
 $string['qrcode']                 = 'QR Code';
+$string['role_for_invited_users'] = 'Role for invited users';
+$string['role_for_invited_users_system'] = 'System role for invited users';
 $string['remove_old_invitations'] = 'Remove old users';
 $string['search_or_create_group'] = 'Search or create group';
 $string['show_icon_in_usernavigation'] = 'Show icon in usernavigation';

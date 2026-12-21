@@ -131,6 +131,15 @@ if ($hassiteconfig) {
         $options
     );
 
+    $options   = util::get_invitation_preferredlang_choices();
+    $configs[] = new admin_setting_configselect(
+        'preferredlang',
+        get_string('preferredlang', 'local_invitation'),
+        get_string('preferredlang_help', 'local_invitation'),
+        '',
+        $options
+    );
+
     $configs[] = new admin_setting_configtextarea(
         'preventactions',
         get_string('preventactions', 'local_invitation'),

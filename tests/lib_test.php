@@ -229,6 +229,66 @@ final class lib_test extends \advanced_testcase {
     }
 
     /**
+     * Test that a new user's account language follows the invitation's preferredlang.
+     *
+     * @covers \local_invitation\helper\util::create_login_and_enrol
+     * @return void
+     */
+    public function test_use_invitation_with_preferredlang(): void {
+        global $CFG, $DB;
+        $mycfg = get_config('local_invitation');
+
+        $course = $this->getDataGenerator()->create_course();
+
+        // English is always installed, so it is a safe choice for this test.
+        $result = $this->create_invitation(
+            $course->id,
+            $this->examples[0]->maxusers,
+            $mycfg->userrole,
+            '',
+            0,
+            'en'
+        );
+        $this->assertTrue((bool) $result);
+
+        $invitationsecret = $DB->get_field('local_invitation', 'secret', ['courseid' => $course->id]);
+        $invitation        = util::get_invitation_from_secret($invitationsecret, $course->id);
+        $this->assertEquals('en', $invitation->preferredlang);
+
+        $newuser = $this->use_invitation($invitation);
+        $this->assertEquals('en', $newuser->lang);
+    }
+
+    /**
+     * Test that an invalid/uninstalled preferredlang falls back to the site default language.
+     *
+     * @covers \local_invitation\helper\util::create_login_and_enrol
+     * @return void
+     */
+    public function test_use_invitation_with_invalid_preferredlang_falls_back_to_site_default(): void {
+        global $CFG, $DB;
+        $mycfg = get_config('local_invitation');
+
+        $course = $this->getDataGenerator()->create_course();
+
+        $result = $this->create_invitation(
+            $course->id,
+            $this->examples[0]->maxusers,
+            $mycfg->userrole,
+            '',
+            0,
+            'xx_not_installed'
+        );
+        $this->assertTrue((bool) $result);
+
+        $invitationsecret = $DB->get_field('local_invitation', 'secret', ['courseid' => $course->id]);
+        $invitation        = util::get_invitation_from_secret($invitationsecret, $course->id);
+
+        $newuser = $this->use_invitation($invitation);
+        $this->assertEquals($CFG->lang, $newuser->lang);
+    }
+
+    /**
      * Test to use an invitation as user.
      *
      * @covers \local_invitation\helper\util
@@ -372,16 +432,24 @@ final class lib_test extends \advanced_testcase {
      * @param int $groupid The ID of the group to which the invitation should be limited. If 0, no group is specified.
      * @return bool True if the invitation is created successfully, false otherwise.
      */
-    protected function create_invitation(int $courseid, int $maxusers, int $userrole, string $groupname, int $groupid): bool {
-        $invitedata            = new \stdClass();
-        $invitedata->courseid  = $courseid;
-        $invitedata->maxusers  = $maxusers;
-        $invitedata->userrole  = $userrole;
-        $invitedata->timestart = time();
-        $invitedata->timeend   = time() + 2 * datetime::DAY;
-        $invitedata->usegroup  = ($groupid !== 0);
-        $invitedata->groupid   = $groupid;
-        $invitedata->groupname = $groupname;
+    protected function create_invitation(
+        int $courseid,
+        int $maxusers,
+        int $userrole,
+        string $groupname,
+        int $groupid,
+        string $preferredlang = ''
+    ): bool {
+        $invitedata               = new \stdClass();
+        $invitedata->courseid     = $courseid;
+        $invitedata->maxusers     = $maxusers;
+        $invitedata->userrole     = $userrole;
+        $invitedata->timestart    = time();
+        $invitedata->timeend      = time() + 2 * datetime::DAY;
+        $invitedata->usegroup     = ($groupid !== 0);
+        $invitedata->groupid      = $groupid;
+        $invitedata->groupname    = $groupname;
+        $invitedata->preferredlang = $preferredlang;
 
         return (bool) util::create_invitation($invitedata);
     }

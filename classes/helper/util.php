@@ -85,6 +85,50 @@ class util {
     }
 
     /**
+     * Get all course roles for invitation form.
+     * Returns all roles that can be assigned in a course context.
+     *
+     * @return array Array of role choices with roleid => rolename
+     */
+    public static function get_invitation_role_choices() {
+        $roles = self::get_roles_for_contextlevel(CONTEXT_COURSE);
+        $guestrole = get_guest_role();
+        $roles[$guestrole->id] = $guestrole; // Add guest role to the list.
+
+        $choices = role_fix_names($roles, null, ROLENAME_ORIGINAL, true);
+
+        return $choices;
+    }
+
+    /**
+     * Get all system roles for the invitation form.
+     * Returns all roles that can be assigned in a system context, plus a "none" option.
+     *
+     * @return array Array of role choices with roleid => rolename, prepended by 0 => choose
+     */
+    public static function get_invitation_systemrole_choices() {
+        $roles = self::get_roles_for_contextlevel(CONTEXT_SYSTEM);
+
+        $choices = role_fix_names($roles, null, ROLENAME_ORIGINAL, true);
+        $choices = [0 => get_string('choose')] + $choices;
+
+        return $choices;
+    }
+
+    /**
+     * Get the installed language packs for the invitation form.
+     * Returns every installed language, prepended by an option meaning "use the site default".
+     *
+     * @return array Array of language choices with langcode => langname, prepended by '' => default
+     */
+    public static function get_invitation_preferredlang_choices() {
+        $choices = get_string_manager()->get_list_of_translations();
+        $choices = ['' => get_string('preferredlang_sitedefault', 'local_invitation')] + $choices;
+
+        return $choices;
+    }
+
+    /**
      * Generate a secret used by an invitation.
      *
      * @return string
@@ -139,7 +183,10 @@ class util {
         $invitation->title     = $invitedata->title;
         $invitation->timestart = $invitedata->timestart;
         $invitation->timeend   = $invitedata->timeend;
-        $invitation->maxusers  = $invitedata->maxusers;
+        $invitation->maxusers   = $invitedata->maxusers;
+        $invitation->userrole   = $invitedata->userrole;
+        $invitation->systemrole = $invitedata->systemrole;
+        $invitation->preferredlang = $invitedata->preferredlang;
 
         return $DB->update_record('local_invitation', $invitation);
     }
@@ -241,7 +288,7 @@ class util {
      * @return \stdClass|bool The new user record or false
      */
     public static function create_login_and_enrol($invitation, $confirmdata) {
-        global $DB, $mycfg, $CFG;
+        global $DB, $CFG;
 
         // We don't want to send a welcome message to the dummy user.
         // The only way, I found, to prevent this message, is to remove the coursecontact from the $CFG variable.
@@ -251,7 +298,7 @@ class util {
         $transaction = $DB->start_delegated_transaction();
 
         try {
-            $newuser = self::create_login($confirmdata->firstname, $confirmdata->lastname);
+            $newuser = self::create_login($confirmdata->firstname, $confirmdata->lastname, $invitation->preferredlang ?? '');
             self::enrol_user($invitation, $newuser);
         } catch (\moodle_exception $e) {
             return false;
@@ -285,8 +332,8 @@ class util {
             }
         }
 
-        if (!empty($mycfg->systemrole)) {
-            role_assign($mycfg->systemrole, $user->id, \context_system::instance());
+        if (!empty($invitation->systemrole)) {
+            role_assign($invitation->systemrole, $user->id, \context_system::instance());
         }
 
         // Log this user in our table.
@@ -304,9 +351,10 @@ class util {
      *
      * @param  string    $firstname
      * @param  string    $lastname
+     * @param  string    $preferredlang Invitation's preferred language, empty for the site default.
      * @return \stdClass the new created user
      */
-    private static function create_login($firstname, $lastname) {
+    private static function create_login($firstname, $lastname, $preferredlang = '') {
         global $CFG;
 
         require_once($CFG->dirroot . '/user/lib.php');
@@ -325,7 +373,14 @@ class util {
         $user->suspended    = 0;
         $user->auth         = 'manual';
         $user->email        = $user->username . '@' . self::get_email_domain();
-        $user->lang         = $CFG->lang; // We use the system default language. Courses can have there own lang setting.
+        // Use the invitation's preferred language if one was set and it is actually installed,
+        // otherwise fall back to the system default. Courses can have there own lang setting.
+        $installedlangs = get_string_manager()->get_list_of_translations();
+        if (!empty($preferredlang) && isset($installedlangs[$preferredlang])) {
+            $user->lang = $preferredlang;
+        } else {
+            $user->lang = $CFG->lang;
+        }
 
         if (method_exists('\\core\\user', 'create_user')) {
             $user->id           = \core\user::create_user($user, false);

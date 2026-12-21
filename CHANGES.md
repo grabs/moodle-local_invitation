@@ -4,10 +4,14 @@ moodle-local_invitation
 Changes
 -------
 
+### v5.3.1
+* Allow invitations to set a preferred account language.
+
 ### v5.3.0
 * Adjust code for 5.3
 * Create userpicture for guest user
 * Remove all jquery calls
+* Select a system role per invitation in addition to the course role.
 
 ### v5.1.2
 * Remove old info string.
